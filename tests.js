@@ -4,29 +4,29 @@ const BC = String.raw`\\`;                        // a többsoros komment jelöl
 const L = (...lines) => lines.join('\n');
 
 // [név, bemenet, elvárt, (opcionális) futtatási beállítások]
-// Helyes bemenetnél az elvárt egy részállapot (x, y, heading, crouch, time, z, pitch, headYaw, logLen, limited),
+// Helyes bemenetnél az elvárt egy részállapot (x, y, heading, crouch, time, z, pitch, headYaw, logLen, passedLimit),
 // hibás bemenetnél { error: kategória, contains?: üzenetrészlet }.
 const TESTS = [
   // ---------- helyes bemenetek ----------
-  ['Előre lépés',                   'move forw 5;',                                      { x: 5, y: 0, heading: 0, time: 0 }],
-  ['Lépés jobbra',                  'move right 3;',                                     { x: 0, y: 3 }],
-  ['Lépés balra',                   'move left 3;',                                      { x: 0, y: -3 }],
-  ['Hátra lépés',                   'move back 2;',                                      { x: -2, y: 0 }],
-  ['Balra fordulás fokkal',         'turn left 90deg; move forw 3;',                     { x: 0, y: -3, heading: 270 }],
-  ['Jobbra fordulás, d jelölés',    'turn right 90d; move forw 4;',                      { x: 0, y: 4, heading: 90 }],
-  ['Törtszám mérték',               'move forw 2.5;',                                    { x: 2.5, y: 0 }],
-  ['Időzítés',                      'move forw 5;100',                                   { x: 5, time: 100 }],
-  ['Utasítás ismétlése',            'move forw 1 repeat 3;',                             { x: 3, y: 0 }],
+  ['Előre lépés',                   'move forw 5;',                                      { x: 0, y: 5, heading: 0, time: 0 }],
+  ['Lépés jobbra',                  'move right 3;',                                     { x: 3, y: 0 }],
+  ['Lépés balra',                   'move left 3;',                                      { x: -3, y: 0 }],
+  ['Hátra lépés',                   'move back 2;',                                      { x: 0, y: -2 }],
+  ['Balra fordulás fokkal',         'turn left 90deg; move forw 3;',                     { x: -3, y: 0, heading: 270 }],
+  ['Jobbra fordulás, d jelölés',    'turn right 90d; move forw 4;',                      { x: 4, y: 0, heading: 90 }],
+  ['Törtszám mérték',               'move forw 2.5;',                                    { x: 0, y: 2.5 }],
+  ['Időzítés',                      'move forw 5;100',                                   { y: 5, time: 100 }],
+  ['Utasítás ismétlése',            'move forw 1 repeat 3;',                             { x: 0, y: 3 }],
   ['Blokk ismétlése időzítéssel',   '(turn left 90deg; move forw 1;) repeat 4;100',      { x: 0, y: 0, heading: 0, time: 400 }],
-  ['Egymásba ágyazott blokkok',     '((move forw 1;) repeat 2;) repeat 3;',              { x: 6, y: 0 }],
+  ['Egymásba ágyazott blokkok',     '((move forw 1;) repeat 2;) repeat 3;',              { x: 0, y: 6 }],
   ['Ugrás (paraméter nélkül)',      'jmp; jmp repeat 2;',                                { x: 0, y: 0, logLen: 3 }],
   ['Egy- és többsoros komment',     L('// komment', 'move forw 1;', BC + ' move forw 100;', BC, 'move forw 1;'),
-                                                                                         { x: 2, y: 0 }],
-  ['Rövid és teljes forma keverve', 'trn l 90d; mv f 3; mv forw 1;',                     { x: 0, y: -4, heading: 270 }],
+                                                                                         { x: 0, y: 2 }],
+  ['Rövid és teljes forma keverve', 'trn l 90d; mv f 3; mv forw 1;',                     { x: -4, y: 0, heading: 270 }],
   ['Guggolás felülíródik',          'rch down; crouch up;',                              { crouch: 'up' }],
-  ['Guggolás megmarad',             'crouch down; move forw 1 repeat 2;',                { crouch: 'down', x: 2 }],
+  ['Guggolás megmarad',             'crouch down; move forw 1 repeat 2;',                { crouch: 'down', y: 2 }],
   ['Guggolás blokkban is megmarad', '(rch down;) repeat 2; move forw 1;',                { crouch: 'down' }],
-  ['Végtelen ciklus lépéskorláttal','move forw 1 repeat;',                               { x: 5, limited: true }, { maxSteps: 5 }],
+  ['Végtelen ciklus lépéskorláttal','move forw 1 repeat;',                               { y: 5, passedLimit: true }, { maxSteps: 5 }],
 
   // ---------- lexikális és szintaktikai hibák ----------
   ['Hiányzó ;',                    'move forw 5',                                   { error: 'Szintaktikai hiba' }],
@@ -54,7 +54,7 @@ const TESTS = [
   ['Üres program',                 '',                                              { x: 0, y: 0, time: 0 }],
 ];
 
-const pick = (res, k) => k === 'logLen' ? res.log.length : k === 'limited' ? res.limited : res.state[k];
+const pick = (res, k) => k === 'logLen' ? res.log.length : k === 'passedLimit' ? res.passedLimit : res.state[k];
 const show = o => Object.entries(o).map(([k, v]) => `${k}=${v}`).join(', ');
 const inline = s => s.replace(/\n/g, '⏎') || '(üres)';
 

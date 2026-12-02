@@ -3,7 +3,7 @@ class StepLimit extends Error {}
 export function run(ast, { maxSteps = 10000 } = {}) {
   const s = { x: 0, y: 0, heading: 0, pitch: 0, headYaw: 0, crouch: 'up', time: 0 };
   const log = [];
-  const path = [[0, 0]];
+  const path = [[0, 0]]; const jumps = [];
   let steps = 0, passedLimit = false;
   const OFFSET = { forw: 0, back: 180, left: -90, right: 90 };
   const r2 = v => Math.round(v * 100) / 100 + 0;           // +0: elkerüli a -0-t
@@ -12,7 +12,11 @@ export function run(ast, { maxSteps = 10000 } = {}) {
   function once(n) {
     if (n.type === 'Block') return n.body.forEach(exec);
     if (++steps > maxSteps) throw new StepLimit();
-    if (n.verb === 'jump') { log.push(`[${s.time}ms] jump`); return; }
+    if (n.verb === 'jump') { 
+      jumps.push([s.x, s.y]);
+      log.push(`[${s.time}ms] jump`);
+      return;
+    }
     if (n.verb === 'crouch') { s.crouch = n.dir; log.push(`[${s.time}ms] crouch ${n.dir}`); return; }
 
     const { verb, dir, value } = n;
@@ -20,13 +24,14 @@ export function run(ast, { maxSteps = 10000 } = {}) {
       s.heading = norm(s.heading + (dir === 'right' ? value : -value));
     } else if (verb === 'move') {
       const a = (s.heading + OFFSET[dir]) * Math.PI / 180;
-      s.x += value * Math.cos(a);
-      s.y += value * Math.sin(a);
+      s.x += value * Math.sin(a);
+      s.y += value * Math.cos(a);
       path.push([s.x, s.y]);
     } else if (verb === 'look') {
       const d = (dir === 'right' || dir === 'up') ? value : -value;
       if (dir === 'up' || dir === 'down') s.pitch += d; else s.headYaw = norm(s.headYaw + d);
     }
+    
     log.push(`[${s.time}ms] ${verb} ${dir} ${value}${n.deg ? '°' : ''} -> ` +
              `(${r2(s.x)}, ${r2(s.y)}), irány ${r2(s.heading)}°`);
   }
@@ -38,7 +43,7 @@ export function run(ast, { maxSteps = 10000 } = {}) {
   try { ast.body.forEach(exec); }
   catch (e) { if (e instanceof StepLimit) passedLimit = true; else throw e; }
 
-  return { log, passedLimit, path,
+  return { log, passedLimit, path, jumps,
     state: { x: r2(s.x), y: r2(s.y),
             heading: r2(s.heading),
             pitch: r2(s.pitch), headYaw: r2(s.headYaw),

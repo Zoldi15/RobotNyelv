@@ -1,7 +1,6 @@
 import RobotVisitor from './generated/RobotVisitor.js';
 
-const VERB = { turn:'turn', trn:'turn', move:'move', mv:'move', look:'look', lk:'look',
-               crouch:'crouch', rch:'crouch' };
+const VERB = { turn:'turn', trn:'turn', move:'move', mv:'move', look:'look', lk:'look', crouch:'crouch', rch:'crouch' };
 const DIR  = { left:'left', l:'left', right:'right', r:'right', up:'up', u:'up',
                down:'down', d:'down', forw:'forw', f:'forw', back:'back', b:'back' };
 
@@ -41,7 +40,7 @@ export class AstBuilder extends RobotVisitor {
     };
   }
 
-  // repeat (alapértelmezés 1, szám nélkül Infinity) és időzítés (ms)
+  // repeat (alapértelmezés 1, szám nélkül végtelen) és időzítés (ms)
   tail(ctx) {
     const rc = ctx.repeatClause();
     const repeat = !rc ? 1 : rc.INT() ? parseInt(rc.INT().getText(), 10) : Infinity;

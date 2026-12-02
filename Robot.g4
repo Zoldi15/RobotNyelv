@@ -1,5 +1,7 @@
 grammar Robot;
 
+// ---------- Parser ----------
+
 program      : statement* EOF ;
 statement    : commandStmt | blockStmt ;
 
@@ -17,6 +19,7 @@ direction    : LEFT | RIGHT | UP | DOWN | FORW | BACK ;
 measure      : INT | FLOAT | DEG_INT | DEG_FLOAT ;
 
 // ---------- Lexer ----------
+
 TURN   : 'turn'   | 'trn' ;
 MOVE   : 'move'   | 'mv'  ;
 LOOK   : 'look'   | 'lk'  ;
@@ -38,5 +41,5 @@ INT       : [0-9]+ ;
 
 END           : ';' [0-9]* ;                  // ';' vagy ';100' (összeírva)
 LINE_COMMENT  : '//' ~[\r\n]* -> skip ;
-BLOCK_COMMENT : '\\\\' .*? '\\\\' -> skip ;   // két visszaper között minden
+BLOCK_COMMENT : '\\\\' .*? '\\\\' -> skip ;   // két visszaper között
 WS            : [ \t\r\n]+ -> skip ;

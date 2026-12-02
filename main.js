@@ -6,7 +6,7 @@ import RobotParser from './generated/RobotParser.js';
 import { AstBuilder } from './ast.js';
 import { check } from './semantic.js';
 import { run } from './interpreter.js';
-import { parseTreeText, astText } from './tree.js';
+import { parseTreeText, astJson } from './tree.js';
 import { toSvg } from './trace.js';
 
 class Listener extends antlr4.error.ErrorListener {
@@ -51,6 +51,8 @@ Kapcsolók:
   npm test  |  tesztek futtatása
 `;
 
+const DEFAULT_FILE = 'examples/main.robot';
+
 function cli(argv) {
   const o = { tree: false, maxSteps: 10000, svg: null, code: null, file: null };
   for (let i = 0; i < argv.length; i++) {
@@ -64,7 +66,7 @@ function cli(argv) {
     }
     else o.file = a;
   }
-  if (o.code === null && o.file === null) o.file = 'examples/main.robot';
+  if (o.code === null && o.file === null) o.file = DEFAULT_FILE;
 
   try {
     const source = o.code ?? fs.readFileSync(o.file === '-' ? 0 : o.file, 'utf8');
@@ -72,17 +74,19 @@ function cli(argv) {
 
     if (o.tree) {
       console.log('--- Elemzési fa ---\n' + parseTreeText(tree, parser));
-      console.log('--- AST ---\n' + astText(ast));
+      console.log('--- JSON objektum ---\n' + astJson(ast) + '\n');
     }
+
     const errors = check(ast);
     if (errors.length) throw new Error(errors.join('\n'));
+    else if (o.tree) console.log('--- Program ---\n');
 
     const res = run(ast, { maxSteps: o.maxSteps });
     res.log.forEach(l => console.log(l));
     if (res.passedLimit) console.log('A program végtelen ciklust tartalmaz, a szimuláció a lépéskorlátnál leállt.');
     console.log('Végállapot:', res.state);
 
-    if (o.svg) { fs.writeFileSync(o.svg, toSvg(res.path)); console.log(`Útvonal mentve: ${o.svg}`); }
+    if (o.svg) { fs.writeFileSync(o.svg, toSvg(res.path, res.jumps)); console.log(`Útvonal mentve: ${o.svg}`); }
   } catch (e) { console.error(e.message); process.exit(1); }
 }
 
