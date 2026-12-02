@@ -42,7 +42,7 @@ A fontosabb kapcsolók:
 --eval "KÓD"       Forráskód futtatása fájl helyett
 ```
 
-A `-` fájlnévvel a program standard bemenetről olvas. A tesztkészlet futtatása:
+A tesztkészlet futtatása:
 
 ```bash
 npm test
@@ -99,8 +99,6 @@ Az AST `Program`, `Motion` és `Block` típusú csomópontokból áll. A parancs
 ## A szimulátor működése
 
 A robot kezdeti helyzete `(0, 0)`, iránya és fejállása nulla, guggolási állapota `up`, az eltelt idő pedig nulla. A koordinátarendszerben a nulla irány az `+y` tengely; a jobbra fordulás növeli a heading szöget. A `move` az irány és a parancs iránya alapján frissíti az `(x, y)` koordinátákat. A `look` a fej dőlését vagy elfordulását, a `crouch` a guggolási állapotot változtatja.
-
-A `jmp` művelet végrehajtásakor a jelenlegi pozíció bekerül az ugrások listájába. SVG-kimenetnél az útvonal kék vonallal, a kezdőpont zöld, a végpont piros, az ugrás helye pedig narancssárga jelölővel jelenik meg; az azonos helyen történt többszöri ugrás száma is kiíródik. Az ismétlés nélküli `repeat` ciklusok a lépéskorlátnál leállnak, és erről a program üzenetet ad.
 
 ## Fontos fájlok
 
