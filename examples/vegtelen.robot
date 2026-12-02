@@ -1,0 +1,1 @@
+move forw 0.01 repeat;

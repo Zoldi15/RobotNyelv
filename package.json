@@ -1,0 +1,16 @@
+{
+  "name": "robot-projekt",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "generate": "java -jar antlr-4.13.2-complete.jar -Dlanguage=JavaScript -visitor -o generated Robot.g4",
+    "start": "node main.js",
+    "test": "node tests.js"
+  },
+  "dependencies": {
+    "antlr4": "^4.13.2"
+  },
+  "devDependencies": {
+    "antlr4-cli": "^4.5.3"
+  }
+}
