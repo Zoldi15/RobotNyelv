@@ -1,14 +1,20 @@
 // Zöld kezdőpont, piros végpont, narancssárga pont: ugrás (+ugrások száma)
-export function toSvg(path, jumps = [], size = 400, pad = 24) {
-  const xs = path.map(p => p[0]), ys = path.map(p => p[1]);
-  const minX = Math.min(...xs), minY = Math.min(...ys);
-  const span = Math.max(Math.max(...xs) - minX, Math.max(...ys) - minY, 1);
+export function toSvg(paths, jumps = [], size = 400, pad = 24) {
+  const all = [...paths.flat(), ...jumps];
+  const xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+  const lo = a => a.reduce((m, v) => Math.min(m, v), Infinity);
+  const hi = a => a.reduce((m, v) => Math.max(m, v), -Infinity);
+  const minX = lo(xs), minY = lo(ys);
+  const span = Math.max(hi(xs) - minX, hi(ys) - minY, 1);
   const k = (size - 2 * pad) / span;
   const px = x => (pad + (x - minX) * k).toFixed(1);
   const py = y => (size - pad - (y - minY) * k).toFixed(1); // Képernyő y koordinátával fordítva
 
-  const pts = path.map(([x, y]) => `${px(x)},${py(y)}`).join(' ');
-  const [sx, sy] = path[0], [ex, ey] = path[path.length - 1];
+  const lines = paths.map(p =>
+    `<polyline points="${p.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2"/>`
+  ).join('\n    ');
+  const [sx, sy] = paths[0][0];
+  const last = paths[paths.length - 1], [ex, ey] = last[last.length - 1];
 
   // Ugrások összevonása
   const groups = new Map();
@@ -28,7 +34,7 @@ export function toSvg(path, jumps = [], size = 400, pad = 24) {
   return `
   <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
     <rect width="100%" height="100%" fill="white"/>
-    <polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2"/>
+    ${lines}
     ${jumpSvg}
     <circle cx="${px(sx)}" cy="${py(sy)}" r="5" fill="green"/>
     <circle cx="${px(ex)}" cy="${py(ey)}" r="5" fill="red"/>
