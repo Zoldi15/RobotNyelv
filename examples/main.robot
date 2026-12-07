@@ -14,3 +14,5 @@ mv f 5;
 look up 20d;
 look down 20d;
 \\
+
+tp -10 10;

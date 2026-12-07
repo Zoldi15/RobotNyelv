@@ -1,6 +1,6 @@
 # RobotNyelv
 
-A **RobotNyelv** egy saját tervezésű, ANTLR4-gyel elemzett mininyelv egy virtuális robot mozgásának és műveleteinek leírására. A program nem áll meg a lexikai és szintaktikai elemzésnél: absztrakt szintaxisfát (AST) épít, szemantikai szabályokat ellenőriz, majd az AST-t bejárva szimulálja a robotot. Az eredmény végrehajtási napló, végállapot és igény szerint SVG-útvonal.
+A **RobotNyelv** egy saját tervezésű, ANTLR4-gyel elemzett mininyelv egy virtuális robot mozgásának és műveleteinek leírására. A program absztrakt szintaxisfát (AST) épít, szemantikai szabályokat ellenőriz, majd az AST-t bejárva szimulálja a robotot. Az eredmény végrehajtási napló, végállapot és igény szerint SVG-útvonal.
 
 ## Követelmények
 

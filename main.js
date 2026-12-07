@@ -96,7 +96,7 @@ function cli(argv) {
     console.log('Végállapot:', res.state);
 
     if (o.svg) {
-      const target = saveSvg(o.svg, toSvg(res.path, res.jumps));
+      const target = saveSvg(o.svg, toSvg(res.paths, res.jumps));
       console.log(`Útvonal mentve: ${target}`);
     }
   } catch (e) { console.error(e.message); process.exit(1); }

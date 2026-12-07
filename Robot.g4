@@ -11,12 +11,15 @@ blockStmt    : block repeatClause END ;
 block        : '(' statement+ ')' ;
 repeatClause : REPEAT INT? ;
 
-command      : motion | JUMP | CROUCH direction ;
+command      : motion | JUMP | CROUCH direction | tpmotion ;
 motion       : action direction measure ;
 
 action       : TURN | MOVE | LOOK ;
 direction    : LEFT | RIGHT | UP | DOWN | FORW | BACK ;
 measure      : INT | FLOAT | DEG_INT | DEG_FLOAT ;
+
+tpmotion : TELEPORT coord coord ;
+coord    : MINUS? (INT | FLOAT) ;
 
 // ---------- Lexer ----------
 
@@ -26,6 +29,9 @@ LOOK   : 'look'   | 'lk'  ;
 JUMP   : 'jump'   | 'jmp' ;
 CROUCH : 'crouch' | 'rch' ;
 REPEAT : 'repeat' | 'rep' ;
+
+TELEPORT : 'tp' ;
+MINUS    : '-' ;
 
 LEFT   : 'left'  | 'l' ;
 RIGHT  : 'right' | 'r' ;

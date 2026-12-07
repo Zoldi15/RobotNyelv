@@ -104,5 +104,23 @@ export default class RobotListener extends antlr4.tree.ParseTreeListener {
 	}
 
 
+	// Enter a parse tree produced by RobotParser#tpmotion.
+	enterTpmotion(ctx) {
+	}
+
+	// Exit a parse tree produced by RobotParser#tpmotion.
+	exitTpmotion(ctx) {
+	}
+
+
+	// Enter a parse tree produced by RobotParser#coord.
+	enterCoord(ctx) {
+	}
+
+	// Exit a parse tree produced by RobotParser#coord.
+	exitCoord(ctx) {
+	}
+
+
 
 }

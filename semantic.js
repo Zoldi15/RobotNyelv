@@ -4,6 +4,7 @@ const RULES = {
   move:   { dirs: ['forw', 'back', 'left', 'right'], deg: false },
   crouch: { dirs: ['up', 'down']},           //Nem vár mértéket
   jump:   { dirs: null },                    //Nem vár paramétert
+  teleport: { dirs: null },  
 };
 
 export function check(ast) {

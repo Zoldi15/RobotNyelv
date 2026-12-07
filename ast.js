@@ -6,6 +6,11 @@ const DIR  = { left:'left', l:'left', right:'right', r:'right', up:'up', u:'up',
 
 const pos = ctx => ({ line: ctx.start.line, col: ctx.start.column + 1 });
 
+const parseMeasure = text => {
+  const m = /^(\d+(?:\.\d+)?)(deg|d)?$/.exec(text);
+  return { value: parseFloat(m[1]), deg: m[2] !== undefined };
+};
+
 export class AstBuilder extends RobotVisitor {
   visitProgram(ctx) {
     return { type: 'Program', body: ctx.statement().map(s => this.visit(s)) };
@@ -29,14 +34,19 @@ export class AstBuilder extends RobotVisitor {
               ...this.tail(ctx), ...pos(ctx) };
   }
 
+  visitTpmotion(ctx) {
+    const [x, y] = ctx.coord().map(c => parseFloat(c.getText()));   // "-5" -> -5
+    return { type: 'Motion', verb: 'teleport', dir: null, value: null, x, y, deg: false };
+  }
+
   visitMotion(ctx) {
-    const m = /^(\d+(?:\.\d+)?)(deg|d)?$/.exec(ctx.measure().getText());
+    const m = parseMeasure(ctx.measure().getText());
     return {
       type: 'Motion',
       verb: VERB[ctx.action().getText()],
       dir: DIR[ctx.direction().getText()],
-      value: parseFloat(m[1]),
-      deg: m[2] !== undefined
+      value: m.value,
+      deg: m.deg
     };
   }
 
